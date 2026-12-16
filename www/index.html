@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DreamTrack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14122B">
+<style>
+:root{--bg:#14122B;--sf:#1F1C3D;--sf2:#2A2650;--tx:#EDEAFF;--mu:#9C97C9;--ac:#8EE3C8;--pk:#F2A6C8;--bad:#FF8A8A;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+h1{font-size:1.5rem;padding:14px 16px 4px}
+h2{font-size:1.15rem;margin-bottom:8px}
+main{flex:1;overflow-y:auto;padding:8px 16px 90px}
+.card{background:var(--sf);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid transparent;border-radius:10px;padding:10px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac)}
+textarea{resize:vertical;min-height:64px}
+button{cursor:pointer;width:auto;font-weight:600}
+button.pri{background:var(--ac);color:#10241E}
+button.ghost{background:none;color:var(--mu);padding:6px}
+label{display:block;color:var(--mu);font-size:.85rem;margin:10px 0 4px}
+.mu{color:var(--mu);font-size:.9rem}
+.bar{height:8px;background:var(--sf2);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.week{display:flex;gap:4px;margin-top:8px}
+.week b{flex:1;text-align:center;font-weight:400;font-size:.7rem;color:var(--mu)}
+.week b span{display:block;height:34px;border-radius:6px;background:var(--sf2);margin-bottom:3px}
+.week b span.hit{background:var(--ac)}.week b span.part{background:var(--pk)}
+.stat{flex:1;text-align:center}.stat big{display:block;font-size:1.8rem;font-family:Georgia,serif}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4px}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.warn{border-left:4px solid var(--bad)}.tip{border-left:4px solid var(--ac)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.m{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.4}
+.m.s{background:var(--sf2);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--ac);color:#10241E;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{font-size:.85rem;padding:6px 10px;background:var(--sf)}
+.banner{background:var(--pk);color:#2A1220;padding:10px 16px;font-weight:600;display:none}
+.hide{display:none}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+<h1 id="title">DreamTrack</h1>
+<main id="main"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ---------- storage ---------- */
+const KEY='dreamtrack_v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{goals:[],logs:{},remind:{on:false,time:'21:00',last:''},chat:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Storage full or blocked. Export a backup.')}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---------- dates & stats ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ds=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dow=s=>new Date(s+'T12:00:00').getDay();
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const log=d=>S.logs[d]||{e:{},did:'',bad:''};
+const mins=(d,g)=>+(log(d).e[g]||0);
+const logged=d=>{const l=S.logs[d];return !!l&&(Object.values(l.e).some(v=>v>0)||l.did||l.bad)};
+function streak(){let n=0,o=logged(ds(0))?0:-1;while(logged(ds(o))){n++;o--;if(n>999)break}return n}
+function goalWeek(g){const arr=[];for(let i=6;i>=0;i--){const d=ds(-i),m=mins(d,g.id);
+  arr.push({d,m,st:m>=(g.target||1)?'hit':m>0?'part':''})}return arr}
+function hitRate(g,days=7){let h=0;for(let i=0;i<days;i++)if(mins(ds(-i),g.id)>=(g.target||1))h++;return h/days}
+function daysSinceLog(){for(let i=0;i<60;i++)if(logged(ds(-i)))return i;return 99}
+
+/* ---------- mistake finder ---------- */
+const STOP=new Set('that this with have from were been they them then than what when will just very much about because into over again also some more your'.split(' '));
+function findMistakes(){
+  const out=[];
+  if(!S.goals.length){return [{t:'warn',x:'You have no goals yet. A dream without a measurable daily step stays a wish. Add one in the Goals tab.'}]}
+  const gap=daysSinceLog();
+  if(gap>=2)out.push({t:'warn',x:`You haven't logged for ${gap>=99?'a long time':gap+' days'}. Missing logs hides the real picture. Log even a 5-minute effort.`});
+  S.goals.forEach(g=>{
+    const w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0),rate=hitRate(g);
+    if(!g.target)out.push({t:'tip',x:`"${g.name}" has no daily target. Without one I can't judge if you're on track. Set minutes per day.`});
+    else if(tot===0)out.push({t:'warn',x:`"${g.name}": zero effort in the last 7 days. Shrink it to a 10-minute version and restart today.`});
+    else if(rate<.5)out.push({t:'warn',x:`"${g.name}": you hit the target only ${Math.round(rate*7)} of 7 days. Your target may be too big. Lower it until you hit it 5+ days, then raise it.`});
+  });
+  // weakest weekday over 28 days
+  const c=Array(7).fill(0),t=Array(7).fill(0);
+  for(let i=1;i<=28;i++){const d=ds(-i);t[dow(d)]++;if(logged(d))c[dow(d)]++}
+  if(logged(ds(-28))||Object.keys(S.logs).length>=10){
+    let w=-1,wr=1;for(let k=0;k<7;k++){const r=t[k]?c[k]/t[k]:1;if(r<wr){wr=r;w=k}}
+    if(w>=0&&wr<=.4)out.push({t:'tip',x:`${DAYS[w]} is your weakest day (logged only ${Math.round(wr*100)}% of the time). Plan a smaller task for ${DAYS[w]}s.`})}
+  // repeated words in your own mistake notes
+  const cnt={};
+  for(let i=0;i<30;i++){(log(ds(-i)).bad||'').toLowerCase().match(/[a-z]{4,}/g)?.forEach(w=>{if(!STOP.has(w))cnt[w]=(cnt[w]||0)+1})}
+  const rep=Object.entries(cnt).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(rep.length)out.push({t:'warn',x:`Repeating pattern in your own mistake notes: ${rep.map(r=>`"${r[0]}" (${r[1]}×)`).join(', ')}. Fix the cause, not the day.`});
+  if(!out.length)out.push({t:'tip',x:'No clear mistakes found. Keep logging honestly, as patterns need about 7+ days of data.'});
+  return out;
+}
+
+/* ---------- Shreya (rule-based, fully offline) ---------- */
+function summary(){
+  if(!S.goals.length)return 'You have no goals yet. Add your first one in the Goals tab.';
+  let s=`Streak: ${streak()} day(s).\n`;
+  S.goals.forEach(g=>{const w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0);
+    s+=`• ${g.name}: ${tot} min this week, target hit ${Math.round(hitRate(g)*7)}/7 days.\n`});
+  return s.trim();
+}
+const totalMin=d=>Object.values(log(d).e).reduce((a,b)=>a+(+b||0),0);
+const weekTot=o=>{let t=0;for(let i=0;i<7;i++)t+=totalMin(ds(-i-o));return t};
+const goalIn=q=>S.goals.find(g=>q.toLowerCase().includes(g.name.toLowerCase()));
+const intents=[
+ [q=>!!goalIn(q),q=>{const g=goalIn(q),w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0),r=Math.round(hitRate(g)*7);
+   const best=w.slice().sort((a,b)=>b.m-a.m)[0];
+   return `${g.name}: ${tot} min in 7 days, target hit ${r}/7 days.\n`+(best.m?`Best day: ${DAYS[dow(best.d)]} (${best.m} min).\n`:'')+
+   (r>=5?'Strong. You could raise the target slightly.':r>=3?'Decent. Protect the days you usually miss.':'Too few hits. Lower the target until it feels easy, then build up.')}],
+ [/last week|compare|better than|vs/i,()=>{const a=weekTot(0),b=weekTot(7),d=a-b;
+   return `This week: ${a} min. Last week: ${b} min.\n`+(b===0?'No data for last week yet.':d>=0?`Up ${Math.round(d/b*100)}%. Keep going.`:`Down ${Math.round(-d/b*100)}%. Check your mistakes list for the cause.`)}],
+ [/best day|worst day|which day|weekday/i,()=>{const t=Array(7).fill(0),c=Array(7).fill(0);
+   for(let i=0;i<28;i++){const d=ds(-i);t[dow(d)]+=totalMin(d);c[dow(d)]++}
+   const av=t.map((x,i)=>x/c[i]);if(Math.max(...av)===0)return 'Not enough data yet.';
+   const hi=av.indexOf(Math.max(...av)),lo=av.indexOf(Math.min(...av));
+   return `Best day: ${DAYS[hi]} (${Math.round(av[hi])} min average).\nWeakest day: ${DAYS[lo]} (${Math.round(av[lo])} min). Schedule your hardest task on ${DAYS[hi]}.`}],
+ [/yesterday|what did i do|my notes/i,q=>{const d=/yesterday/i.test(q)?ds(-1):ds(0),l=log(d);
+   return (l.did||l.bad)?`${d===ds(0)?'Today':'Yesterday'}:\nDone: ${l.did||'nothing written'}\nWent wrong: ${l.bad||'nothing written'}`:'No notes saved for that day.'}],
+ [/^(hi|hello|hey|namaste)\b/i,()=>`Hi! I'm Shreya. Ask me about your progress, mistakes, streak, or what to do today.`],
+ [/progress|summary|report|how am i|doing/i,summary],
+ [/mistake|wrong|problem|issue|improve|weak/i,()=>findMistakes().map(m=>'• '+m.x).join('\n')],
+ [/streak/i,()=>`Your current streak is ${streak()} day(s). ${streak()>=7?'Strong consistency!':'Log today to keep it alive.'}`],
+ [/today|what should|next|plan/i,()=>{
+   const todo=S.goals.filter(g=>mins(ds(0),g.id)<(g.target||1));
+   return todo.length?`Still open today:\n`+todo.map(g=>`• ${g.name} (${g.target||'?'} min)`).join('\n'):(S.goals.length?'All targets are done for today. Rest well.':'Add a goal first.')}],
+ [/goal|dream/i,()=>S.goals.length?S.goals.map(g=>`• ${g.type==='dream'?'Dream':'Goal'}: ${g.name} (${g.target||'no'} min/day)`).join('\n'):'No goals yet.'],
+ [/remind|notif/i,()=>S.remind.on?`Reminder is on at ${S.remind.time}. Keep the app open or installed, since web apps can't always notify when fully closed.`:'Reminders are off. Turn them on in Settings.'],
+ [/motivat|tired|lazy|give up|sad/i,()=>`Progress is rarely linear. Do the smallest version today, even 5 minutes. Consistency beats intensity. That is how dreams get built.`],
+ [/dream.*(come|true)|how.*achieve|tips?/i,()=>`Three rules: 1) turn the dream into a daily action, 2) set a target you can hit 5 of 7 days, 3) review mistakes weekly, not yearly.`],
+ [/time|date|day/i,()=>`It is ${new Date().toLocaleString()}.`],
+ [/(\d+)\s*[\+\-\*x\/]\s*(\d+)/,q=>{const m=q.match(/(\d+)\s*([\+\-\*x\/])\s*(\d+)/),a=+m[1],b=+m[3];
+   const r={'+':a+b,'-':a-b,'*':a*b,'x':a*b,'/':b?a/b:'undefined'}[m[2]];return `${m[0]} = ${r}`}],
+ [/who are you|your name|what can you/i,()=>`I'm Shreya, your offline guide. I read your logs and give rule-based insights: progress, mistakes, streak, today's plan, goals. I'm not a full AI, so I can't answer general-knowledge questions.`],
+];
+function shreya(q){for(const [re,fn] of intents)if(typeof re==='function'?re(q):re.test(q))return fn(q);
+  return `I can't answer that offline. Try: "progress", "mistakes", "compare weeks", "best day", "what did I do yesterday", or a goal's name.`}
+
+/* ---------- native (APK) daily alarm ---------- */
+const LN=()=>window.Capacitor?.Plugins?.LocalNotifications;
+async function schedNative(){
+  const ln=LN();if(!ln)return false;
+  try{
+    await ln.cancel({notifications:[{id:1}]});
+    if(!S.remind.on)return true;
+    const p=await ln.requestPermissions();if(p.display!=='granted'){alert('Allow notifications for DreamTrack in phone settings.');return false}
+    const [h,m]=S.remind.time.split(':').map(Number);
+    await ln.schedule({notifications:[{id:1,title:'DreamTrack',body:`Time to log today's progress, ${S.name||'dreamer'}.`,
+      schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]});
+    return true;
+  }catch(e){return false}
+}
+
+/* ---------- reminders ---------- */
+async function notify(msg){
+  try{const reg=await navigator.serviceWorker?.getRegistration();
+    if(Notification.permission==='granted'){
+      if(reg)return reg.showNotification('DreamTrack',{body:msg,vibrate:[200,100,200],tag:'dt'});
+      new Notification('DreamTrack',{body:msg});}}catch(e){}
+  const b=document.getElementById('banner');b.textContent=msg;b.style.display='block';setTimeout(()=>b.style.display='none',8000);
+}
+function checkReminder(){
+  const r=S.remind;if(!r.on)return;
+  const n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes());
+  if(now>=r.time&&r.last!==ds(0)&&!logged(ds(0))){r.last=ds(0);save();notify(`Time to log today's progress, ${S.name||'dreamer'}.`)}
+}
+setInterval(checkReminder,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminder()});
+
+/* ---------- UI ---------- */
+let tab='today';
+const TABS=[['today','Today'],['progress','Progress'],['goals','Goals'],['shreya','Shreya'],['settings','Settings']];
+const nav=document.getElementById('nav'),main=document.getElementById('main'),title=document.getElementById('title');
+nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+nav.onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
+
+function render(){
+  [...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  title.textContent=TABS.find(t=>t[0]===tab)[1];
+  ({today:vToday,progress:vProgress,goals:vGoals,shreya:vShreya,settings:vSettings})[tab]();
+}
+
+function vToday(){
+  const L=log(ds(0));
+  if(!S.goals.length){main.innerHTML=`<div class="card"><h2>Start here</h2><p class="mu">Add a dream or goal first, then log your effort daily.</p><br><button class="pri" onclick="tab='goals';render()">Add a goal</button></div>`;return}
+  main.innerHTML=`<p class="mu" style="margin-bottom:10px">${new Date().toDateString()} · Streak ${streak()}</p>`+
+  S.goals.map(g=>`<div class="card"><div class="row sp"><b>${esc(g.name)}</b><span class="mu">target ${g.target||'?'} min</span></div>
+    <label>Minutes done today</label><input type="number" min="0" inputmode="numeric" data-g="${g.id}" value="${L.e[g.id]||''}" placeholder="0"></div>`).join('')+
+  `<div class="card"><label>What did I do today?</label><textarea id="did">${esc(L.did)}</textarea>
+   <label>What went wrong / what could I do better?</label><textarea id="bad">${esc(L.bad)}</textarea>
+   <br><button class="pri" id="sv">Save today</button> <span class="mu" id="ok"></span></div>`;
+  document.getElementById('sv').onclick=()=>{
+    const l=S.logs[ds(0)]=S.logs[ds(0)]||{e:{},did:'',bad:''};
+    document.querySelectorAll('[data-g]').forEach(i=>l.e[i.dataset.g]=Math.max(0,+i.value||0));
+    l.did=document.getElementById('did').value.trim();l.bad=document.getElementById('bad').value.trim();
+    save();document.getElementById('ok').textContent='Saved ✓';};
+}
+
+function vProgress(){
+  if(!S.goals.length){main.innerHTML='<p class="mu">No data yet. Add goals first.</p>';return}
+  const mk=findMistakes();
+  main.innerHTML=`<div class="card row"><div class="stat"><big>${streak()}</big><span class="mu">day streak</span></div>
+   <div class="stat"><big>${Object.keys(S.logs).filter(logged).length}</big><span class="mu">days logged</span></div></div>`+
+  S.goals.map(g=>{const w=goalWeek(g);const r=Math.round(hitRate(g)*100);
+   return `<div class="card"><div class="row sp"><b>${esc(g.name)}</b><span class="mu">${r}% this week</span></div>
+   <div class="bar"><i style="width:${r}%"></i></div>
+   <div class="week">${w.map(x=>`<b><span class="${x.st}"></span>${DAYS[dow(x.d)][0]}</b>`).join('')}</div></div>`}).join('')+
+  `<h2 style="margin-top:16px">Mistakes found</h2>`+mk.map(m=>`<div class="card ${m.t}">${esc(m.x)}</div>`).join('');
+}
+
+function vGoals(){
+  main.innerHTML=`<div class="card"><h2>New dream or goal</h2>
+   <label>Name</label><input id="gn" placeholder="e.g. Learn guitar">
+   <label>Type</label><select id="gt"><option value="goal">Goal (short-term)</option><option value="dream">Dream (long-term)</option></select>
+   <label>Daily target (minutes)</label><input id="gm" type="number" min="1" inputmode="numeric" value="30">
+   <br><button class="pri" id="ga">Add</button></div>`+
+  S.goals.map(g=>`<div class="card row sp"><div><b>${esc(g.name)}</b><br><span class="mu">${g.type} · ${g.target} min/day</span></div>
+   <button class="ghost" data-del="${g.id}">Delete</button></div>`).join('');
+  document.getElementById('ga').onclick=()=>{const n=document.getElementById('gn').value.trim();if(!n)return;
+    S.goals.push({id:uid(),name:n,type:document.getElementById('gt').value,target:+document.getElementById('gm').value||30});save();vGoals()};
+  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this goal and its history?')){
+    S.goals=S.goals.filter(g=>g.id!==b.dataset.del);save();vGoals()}});
+}
+
+function vShreya(){
+  if(!S.chat.length)S.chat=[{r:'s',x:`Hi, I'm Shreya. I work fully offline. Ask me for your progress, mistakes, or today's plan.`}];
+  main.innerHTML=`<div class="chat" id="ch"></div>
+  <div class="chips">${['My progress','My mistakes','Compare weeks','Best day','What should I do today?'].map(q=>`<button>${q}</button>`).join('')}</div>
+  <div class="row"><input id="q" placeholder="Ask Shreya..." enterkeyhint="send"><button class="pri" id="go">Send</button></div>`;
+  const ch=document.getElementById('ch');
+  const draw=()=>{ch.innerHTML=S.chat.slice(-30).map(m=>`<div class="m ${m.r}">${esc(m.x)}</div>`).join('');ch.lastChild?.scrollIntoView()};
+  const ask=q=>{q=q.trim();if(!q)return;S.chat.push({r:'u',x:q},{r:'s',x:shreya(q)});save();draw()};
+  draw();
+  document.getElementById('go').onclick=()=>{const i=document.getElementById('q');ask(i.value);i.value=''};
+  document.getElementById('q').onkeydown=e=>{if(e.key==='Enter'){ask(e.target.value);e.target.value=''}};
+  main.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.textContent));
+}
+
+function vSettings(){
+  main.innerHTML=`<div class="card"><h2>Daily reminder</h2>
+   <label>Your name</label><input id="nm" value="${esc(S.name||'')}">
+   <label>Reminder time</label><input id="rt" type="time" value="${S.remind.time}">
+   <label class="row"><input type="checkbox" id="ro" style="width:auto" ${S.remind.on?'checked':''}> Remind me if I haven't logged</label>
+   <p class="mu" style="margin-top:8px">In the installed APK this is a real daily phone alarm. In a browser it only works while the app is open.</p>
+   <br><button class="pri" id="rs">Save</button> <button id="rtst">Test</button></div>
+  <div class="card"><h2>Backup</h2><p class="mu">Data lives only on this device.</p><br>
+   <button id="ex">Export</button> <button id="im">Import</button><input type="file" id="fi" class="hide" accept=".json"></div>`;
+  document.getElementById('rs').onclick=async()=>{
+    S.name=document.getElementById('nm').value.trim();S.remind.time=document.getElementById('rt').value||'21:00';
+    S.remind.on=document.getElementById('ro').checked;S.remind.last='';
+    save();const nat=await schedNative();
+    if(!nat&&S.remind.on&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+    notify('Reminder saved for '+S.remind.time+(nat?' (phone alarm set)':''))};
+  document.getElementById('rtst').onclick=async()=>{const ln=LN();if(ln){await ln.requestPermissions();await ln.schedule({notifications:[{id:2,title:'DreamTrack',body:'Test reminder',schedule:{at:new Date(Date.now()+3000)}}]});return}
+    if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();notify('Test: this is how your reminder looks.')};
+  document.getElementById('ex').onclick=()=>{const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='dreamtrack-backup.json';a.click()};
+  document.getElementById('im').onclick=()=>document.getElementById('fi').click();
+  document.getElementById('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.goals||!d.logs)throw 0;S=d;save();alert('Imported');render()}catch(x){alert('Invalid backup file')}};r.readAsText(f)};
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();checkReminder();
+</script>
+</body>
+</html>
