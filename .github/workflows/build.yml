@@ -1,0 +1,84 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'keystore/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # One permanent signing key, created on the first run and reused forever.
+      # Same key = new APKs install over the old one and keep your data.
+      - name: Permanent signing key
+        run: |
+          mkdir -p "$HOME/.android" keystore
+          if [ ! -f keystore/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore keystore/debug.keystore \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=DreamTrack,O=Personal,C=IN"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add keystore/debug.keystore
+            git commit -m "Add permanent signing key"
+            git push
+          fi
+          cp keystore/debug.keystore "$HOME/.android/debug.keystore"
+
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 \
+            @capacitor/local-notifications@6 @capacitor/filesystem@6 @capacitor/share@6
+          echo '{"appId":"com.dreamtrack.app","appName":"DreamTrack","webDir":"www"}' > capacitor.config.json
+          npx cap add android
+          npx cap sync android
+
+      - name: Permissions and version number
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM; do
+            grep -q "android.permission.$P" "$M" || \
+              sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\"/>\n    <application#" "$M"
+          done
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../DreamTrack.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DreamTrack-APK
+          path: DreamTrack.apk
+
+      - name: Publish release (easy phone download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v1.${{ github.run_number }}" DreamTrack.apk \
+            --title "DreamTrack 1.${{ github.run_number }}" \
+            --notes "Built from commit ${{ github.sha }}"
