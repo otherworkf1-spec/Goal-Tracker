@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <title>DreamTrack</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14122B">
+<meta name="theme-color" content="#0B0B0D">
 <style>
-:root{--bg:#14122B;--sf:#1F1C3D;--sf2:#2A2650;--tx:#EDEAFF;--mu:#9C97C9;--ac:#8EE3C8;--pk:#F2A6C8;--bad:#FF8A8A;
-font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#0B0B0D;--sf:#17090C;--sf2:#2A1115;--tx:#F6EEEE;--mu:#BFA3A6;--ac:#FF4D55;--btn:#D81F2B;--bad:#FF6B6B;--ln:rgba(255,77,85,.16);
+color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.blk{--bg:#000;--sf:#0A0506;--sf2:#1A0A0C}
+body.mst{--bg:#16060A;--sf:#240A0F;--sf2:#36121A}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
@@ -16,37 +18,71 @@ h1{font-size:1.5rem;padding:14px 16px 4px}
 h1 small{font-family:system-ui,sans-serif;font-weight:400;font-size:.9rem;color:var(--mu)}
 h2{font-size:1.15rem;margin-bottom:8px}
 main{flex:1;overflow-y:auto;padding:8px 16px 90px}
-.card{background:var(--sf);border-radius:14px;padding:14px;margin-bottom:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
 .row{display:flex;gap:8px;align-items:center}
 .sp{justify-content:space-between}
 input,select,textarea,button{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid transparent;border-radius:10px;padding:10px;width:100%}
+input[type=checkbox]{width:24px;height:24px;padding:0;accent-color:var(--ac);flex:none}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac)}
 textarea{resize:vertical;min-height:64px}
 button{cursor:pointer;width:auto;font-weight:600}
-button.pri{background:var(--ac);color:#10241E}
+button.pri{background:var(--btn);color:#fff}
 button.ghost{background:none;color:var(--mu);padding:6px}
 label{display:block;color:var(--mu);font-size:.85rem;margin:10px 0 4px}
 .mu{color:var(--mu);font-size:.9rem}
+summary{cursor:pointer;font-weight:600}
 .bar{height:8px;background:var(--sf2);border-radius:6px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--ac)}
 .week{display:flex;gap:4px;margin-top:8px}
 .week b{flex:1;text-align:center;font-weight:400;font-size:.7rem;color:var(--mu)}
 .week b span{display:block;height:34px;border-radius:6px;background:var(--sf2);margin-bottom:3px}
-.week b span.hit{background:var(--ac)}.week b span.part{background:var(--pk)}
+.week b span.hit{background:var(--ac)}.week b span.part{background:#7A2A30}
 .stat{flex:1;text-align:center}.stat big{display:block;font-size:1.8rem;font-family:Georgia,serif}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 2px;font-size:.78rem}
 nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .warn{border-left:4px solid var(--bad)}.tip{border-left:4px solid var(--ac)}
 .chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .m{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.4}
 .m.s{background:var(--sf2);align-self:flex-start;border-bottom-left-radius:4px}
-.m.u{background:var(--ac);color:#10241E;align-self:flex-end;border-bottom-right-radius:4px}
+.m.u{background:var(--btn);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chips button{font-size:.85rem;padding:6px 10px;background:var(--sf)}
-.banner{background:var(--pk);color:#2A1220;padding:10px 16px;font-weight:600;display:none}
+.banner{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--btn);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:600;display:none}
 .hide{display:none}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+.seg{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.seg button{flex:1;white-space:nowrap;background:var(--sf);padding:8px 10px}
+.seg button.on{background:var(--btn);color:#fff}
+.emb{--c:#cd7f32;width:44px;height:44px;color:var(--c);flex:none}
+.emb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px var(--c))}
+.emb.big{width:104px;height:104px}
+.emb.sm{width:34px;height:34px}
+.fl{--w:28px;position:relative;width:var(--w);height:var(--w);color:#6f5a5c;flex:none;transform-origin:50% 90%}
+.fl svg{width:100%;height:100%;display:block}
+.fl.s{color:#FF8A4D;animation:flk 1.4s ease-in-out infinite}
+.fl.l{--w:42px;color:#FF3B3B;animation:flk .9s ease-in-out infinite,glow 2s ease-in-out infinite}
+.fl i{position:absolute;left:45%;bottom:55%;width:3px;height:3px;border-radius:50%;background:#FFB08A;opacity:0;animation:spk 1.6s linear infinite}
+.fl i:nth-of-type(2){left:28%;animation-delay:.55s}.fl i:nth-of-type(3){left:62%;animation-delay:1.1s}
+.nofx .fl,.nofx .fl i{animation:none}
+@keyframes flk{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07,1.13) rotate(2deg)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 5px #ff2a35)}50%{filter:drop-shadow(0 0 14px #ff2a35)}}
+@keyframes spk{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-26px);opacity:0}}
+.it{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);margin:0;color:var(--tx);font-size:1rem}
+.it:first-of-type{border-top:0}
+.it .t{color:var(--ac);font-variant-numeric:tabular-nums;min-width:48px}
+.it.dn span:not(.t){text-decoration:line-through;color:var(--mu)}
+.lad{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
+.lad:first-of-type{border-top:0}.lad>div:nth-child(2){flex:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#intro{position:fixed;inset:0;z-index:50;background:#000;display:none;align-items:center;justify-content:center;text-align:center;
+background:radial-gradient(circle at 50% 70%,#7a0a12 0,#000 65%)}
+#intro.on{display:flex;animation:ifade 2.4s forwards}
+#intro .iname{font:700 2.6rem Georgia,serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 24px #ff2a35;animation:ipop .9s ease-out both}
+#intro .emb{margin:0 auto 18px;animation:ipop .7s ease-out both}
+#intro p{color:var(--mu);margin-top:10px}
+#intro small{display:block;margin-top:26px;color:#7d6366}
+@keyframes ipop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ifade{0%,80%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -54,45 +90,131 @@ nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 <h1 id="title">DreamTrack</h1>
 <main id="main"></main>
 <nav id="nav"></nav>
+<canvas id="fx"></canvas>
+<div id="intro"></div>
 
 <script>
 /* ---------- storage ---------- */
 const KEY='dreamtrack_v1';
-const DEFAULTS=()=>({goals:[],logs:{},remind:{on:false,time:'21:00',last:''},chat:[]});
+const DEFAULTS=()=>({v:2,name:'',goals:[],logs:{},remind:{on:false,time:'21:00',last:'',items:true},chat:[],
+  routine:[],week:[[],[],[],[],[],[],[]],off:[],xp:null,badges:[],streaks:[],fx:true,intro:true,rk:null});
+function fix(o){
+  const D=DEFAULTS(),s=Object.assign({},D,o||{});
+  s.remind=Object.assign({},D.remind,o&&o.remind&&typeof o.remind==='object'?o.remind:{});
+  ['goals','chat','routine','off','badges','streaks'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  s.week=(Array.isArray(s.week)&&s.week.length===7)?s.week.map(a=>Array.isArray(a)?a:[]):D.week;
+  if(!s.logs||typeof s.logs!=='object'||Array.isArray(s.logs))s.logs={};
+  if(!s.xp||typeof s.xp!=='object'||typeof s.xp.total!=='number')s.xp=null;
+  return s;
+}
 let S;
-try{S=Object.assign(DEFAULTS(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=DEFAULTS()}
-if(!S.remind||typeof S.remind!=='object')S.remind=DEFAULTS().remind;
+try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fix(null)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Storage full or blocked. Export a backup.')}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
 
-/* ---------- dates & stats ---------- */
+/* ---------- dates ---------- */
 const pad=n=>String(n).padStart(2,'0');
-const ds=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ds=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return fmt(d)};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
 const dow=s=>new Date(s+'T12:00:00').getDay();
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const log=d=>S.logs[d]||{e:{},did:'',bad:''};
+const WD=[1,2,3,4,5,6,0]; // Monday first
+
+/* ---------- logs, plan, days off ---------- */
+const log=d=>{const l=S.logs[d];return l?{e:l.e||{},t:l.t||{},did:l.did||'',bad:l.bad||''}:{e:{},t:{},did:'',bad:''}};
+function ensureLog(d=ds(0)){const l=S.logs[d]=S.logs[d]||{e:{},t:{},did:'',bad:''};l.e=l.e||{};l.t=l.t||{};return l}
 const mins=(d,g)=>+(log(d).e[g]||0);
-const logged=d=>{const l=S.logs[d];return !!l&&(Object.values(l.e||{}).some(v=>v>0)||l.did||l.bad)};
-function streak(){let n=0,o=logged(ds(0))?0:-1;while(logged(ds(o))){n++;o--;if(n>999)break}return n}
-function goalWeek(g){const arr=[];for(let i=6;i>=0;i--){const d=ds(-i),m=mins(d,g.id);
-  arr.push({d,m,st:m>=(g.target||1)?'hit':m>0?'part':''})}return arr}
-function hitRate(g,days=7){let h=0;for(let i=0;i<days;i++)if(mins(ds(-i),g.id)>=(g.target||1))h++;return h/days}
+const logged=d=>{const l=S.logs[d];return !!l&&(Object.values(l.e||{}).some(v=>v>0)||Object.values(l.t||{}).some(Boolean)||l.did||l.bad)};
+const planFor=d=>[...S.routine,...(S.week[dow(d)]||[])].filter(i=>i&&i.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const excused=d=>S.off.find(o=>d>=o.from&&d<=o.to);
+const doneCount=d=>planFor(d).filter(i=>log(d).t[i.id]).length;
+const hit=(d,g)=>mins(d,g.id)>=(g.target||1)||planFor(d).some(i=>i.g===g.id&&log(d).t[i.id]);
+function goalWeek(g){const arr=[];for(let i=6;i>=0;i--){const d=ds(-i),m=mins(d,g.id);arr.push({d,m,st:hit(d,g)?'hit':m>0?'part':''})}return arr}
+function hitRate(g,days=7){let h=0;for(let i=0;i<days;i++)if(hit(ds(-i),g))h++;return h/days}
 function daysSinceLog(){for(let i=0;i<60;i++)if(logged(ds(-i)))return i;return 99}
+
+/* ---------- ranks, seasons, XP ---------- */
+const RANKS=[['Bronze',0],['Silver',300],['Gold',800],['Platinum',1600],['Diamond',2800],['Heroic',4500],['Master',6800],['Grandmaster',10000]];
+const RC=['#CD7F32','#C4C4CC','#FFD24A','#5EE6D6','#7CC8FF','#FF4D55','#FF2A6D','#FFFFFF'];
+const FXTXT=['No effect','Red rain','Red lightning','Rain and lightning','Red pixel glow','Red fire, black theme','Red flood, black water drops','Strong fire, black theme'];
+const SH='M24 4L40 10V24C40 34 33 41 24 45C15 41 8 34 8 24V10Z';
+const FLAME='M24 4C26 12 36 16 36 28C36 37 30 44 24 44C18 44 12 37 12 28C12 22 16 19 18 14C20 18 22 18 22 14C22 10 24 8 24 4Z';
+const FLAME2='M24 26C26 30 29 31 29 36C29 39 27 41 24 41C21 41 19 39 19 36C19 31 23 30 24 26Z';
+const CROWN='M6 36L8 14L18 24L24 10L30 24L40 14L42 36Z';
+const GCROWN='M5 38L7 16L15 26L20 10L24 22L28 10L33 26L41 16L43 38Z';
+const fl=(d,o)=>`<path d="${d}" fill="currentColor" fill-opacity="${o}"/>`;
+const chev=y=>`<path d="M15 ${y}L24 ${y+7}L33 ${y}"/>`;
+const LOGOS=[
+ fl(SH,.18)+`<path d="${SH}"/>`+chev(18),
+ fl(SH,.18)+`<path d="${SH}"/>`+chev(14)+chev(23),
+ fl(SH,.28)+`<path d="${SH}"/>`+chev(11)+chev(19)+chev(27),
+ fl(SH,.18)+`<path d="${SH}"/>`+fl('M24 14L26.6 21.4L34.5 21.6L28.3 26.4L30.5 33.9L24 29.5L17.5 33.9L19.7 26.4L13.5 21.6L21.4 21.4Z',.9)+`<path d="M8 16L3 12M8 22L3 20M40 16L45 12M40 22L45 20"/>`,
+ fl('M14 8H34L42 19L24 42L6 19Z',.22)+`<path d="M14 8H34L42 19L24 42L6 19Z"/><path d="M6 19H42M18 8L14 19L24 42M30 8L34 19L24 42"/>`,
+ fl(FLAME,.25)+`<path d="${FLAME}"/>`+fl(FLAME2,.9),
+ fl(CROWN,.22)+`<path d="${CROWN}"/><path d="M6 41H42"/>`,
+ fl(GCROWN,.3)+`<path d="${GCROWN}"/><path d="M5 42H43"/><circle cx="7" cy="14" r="2.2" fill="currentColor"/><circle cx="20" cy="8" r="2.2" fill="currentColor"/><circle cx="28" cy="8" r="2.2" fill="currentColor"/><circle cx="41" cy="14" r="2.2" fill="currentColor"/><circle cx="24" cy="32" r="3.4" fill="currentColor"/>`
+];
+const logo=i=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${LOGOS[i]}</svg>`;
+// streak flame: grey = no streak, short (1-6 days) = small flame, long (7+ days) = big flame with glow and sparks
+const streakFx=n=>{const c=n>=7?'l':n>0?'s':'';
+  return `<span class="fl ${c}"><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="${FLAME}"/><path d="${FLAME2}" fill="#FFE0BF" fill-opacity=".85"/></svg>${c==='l'?'<i></i><i></i><i></i>':''}</span>`};
+const rankIdx=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[1])i=k});return i};
+const TRIAL_END='2027-01-01'; // Season 1 starts here. Everything before it is the trial season.
+const seasonOf=d=>d<TRIAL_END?'trial':d.slice(0,7);
+const seasonName=k=>k==='trial'?'Trial season':'Season '+((+k.slice(0,4)-2027)*12+ +k.slice(5,7));
+function daysLeft(){const t=ds(0),nx=seasonOf(t)==='trial'?TRIAL_END:fmt(new Date(+t.slice(0,4),+t.slice(5,7),1,12));
+  return Math.round((new Date(nx+'T12:00:00')-new Date(t+'T12:00:00'))/864e5)}
+function initXP(){if(!S.xp)S.xp={total:0,upto:ds(-1),streak:0,season:seasonOf(ds(0)),best:0,shield:''}}
+function rollover(X,key){
+  S.badges.push({s:X.season,r:RANKS[rankIdx(X.best)][0],px:X.best,ex:X.total,bs:Math.max(X.bs||0,X.streak),cd:X.cd||0});if(S.badges.length>60)S.badges.shift();
+  X.total=Math.floor(X.total*.7);X.best=X.total;X.season=key;X.shield='';X.bs=X.streak;X.cd=0; // the streak itself carries into the new season
+}
+function dayDelta(d,X){
+  const items=planFor(d),n=items.length;
+  if(!n)return 0; // free day: nothing planned, no XP, no penalty
+  const done=items.filter(i=>log(d).t[i.id]).length;
+  const g=Math.min(done*20,200); // item XP is always kept
+  if(done===n){if(!X.streak)X.sstart=d;X.streak++;X.slast=d;X.cd=(X.cd||0)+1;X.bs=Math.max(X.bs||0,X.streak);X.abs=Math.max(X.abs||0,X.streak);return g+30+Math.min(50,X.streak*5)} // complete day: streak grows
+  if(excused(d))return g; // trip / emergency / illness: no penalty, streak kept
+  if(X.shield!==X.season){X.shield=X.season;return g} // one streak shield per season
+  const had=X.streak>0;if(had){S.streaks.push({f:X.sstart||d,t:X.slast||d,n:X.streak});if(S.streaks.length>60)S.streaks.shift()}X.streak=0;return g-(done===0?30:0)-(had?50:0); // incomplete day breaks the streak
+}
+function runXP(){
+  initXP();const X=S.xp,y=ds(-1);let n=0;
+  if(X.upto<ds(-61))X.upto=ds(-61);
+  for(let d=addDays(X.upto,1);d<=y&&n<70;d=addDays(d,1),n++){
+    const sk=seasonOf(d);if(sk!==X.season)rollover(X,sk);
+    X.total=Math.max(0,X.total+dayDelta(d,X));X.best=Math.max(X.best,X.total);X.upto=d;
+  }
+  const tk=seasonOf(ds(0));if(tk!==X.season)rollover(X,tk);
+  save();
+}
+function todayGain(){const it=planFor(ds(0)),n=it.length,done=doneCount(ds(0));if(!done)return 0;
+  let g=Math.min(done*20,200);if(done===n)g+=30+Math.min(50,(S.xp.streak+1)*5);return g}
+const liveXP=()=>S.xp.total+todayGain();
+const dayComplete=d=>{const n=planFor(d).length;return n>0&&doneCount(d)===n};
+const streakNow=()=>S.xp.streak+(dayComplete(ds(0))?1:0);
 
 /* ---------- mistake finder ---------- */
 const STOP=new Set('that this with have from were been they them then than what when will just very much about because into over again also some more your'.split(' '));
 function findMistakes(){
   const out=[];
-  if(!S.goals.length){return [{t:'warn',x:'You have no goals yet. A dream without a measurable daily step stays a wish. Add one in the Goals tab.'}]}
+  if(!S.goals.length&&!S.routine.length&&!S.week.some(a=>a.length))return [{t:'warn',x:'You have no goals or plan yet. A dream without a daily step stays a wish. Add a routine in the Plan tab.'}];
   const gap=daysSinceLog();
-  if(gap>=2)out.push({t:'warn',x:`You haven't logged for ${gap>=99?'a long time':gap+' days'}. Missing logs hides the real picture. Log even a 5-minute effort.`});
+  if(gap>=2)out.push({t:'warn',x:`You haven't logged for ${gap>=99?'a long time':gap+' days'}. Missing logs hides the real picture. Finish your plan, or shrink it to something you can complete.`});
   S.goals.forEach(g=>{
-    const w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0),rate=hitRate(g);
-    if(!g.target)out.push({t:'tip',x:`"${g.name}" has no daily target. Without one I can't judge if you're on track. Set minutes per day.`});
-    else if(tot===0)out.push({t:'warn',x:`"${g.name}": zero effort in the last 7 days. Shrink it to a 10-minute version and restart today.`});
-    else if(rate<.5)out.push({t:'warn',x:`"${g.name}": you hit the target only ${Math.round(rate*7)} of 7 days. Your target may be too big. Lower it until you hit it 5+ days, then raise it.`});
+    const w=goalWeek(g),rate=hitRate(g);
+    if(!g.target)out.push({t:'tip',x:`"${g.name}" has no daily target. Set minutes per day so I can judge your progress.`});
+    else if(w.every(x=>!x.st))out.push({t:'warn',x:`"${g.name}": no effort in the last 7 days. Shrink it to a 10-minute version and restart today.`});
+    else if(rate<.5)out.push({t:'warn',x:`"${g.name}": target hit only ${Math.round(rate*7)} of 7 days. Your target may be too big. Lower it until you hit it 5+ days, then raise it.`});
   });
+  const seen={};
+  for(let i=1;i<=14;i++){const d=ds(-i);if(excused(d))continue;
+    planFor(d).forEach(it=>{const o=seen[it.id]=seen[it.id]||{it,s:0,n:0};o.s++;if(log(d).t[it.id])o.n++})}
+  Object.values(seen).forEach(o=>{if(o.s>=4&&o.n/o.s<.4)out.push({t:'warn',x:`"${o.it.title}" (${o.it.time}) was done only ${o.n} of ${o.s} scheduled days. Move it to a better time or make it smaller.`})});
   const c=Array(7).fill(0),t=Array(7).fill(0);
   for(let i=1;i<=28;i++){const d=ds(-i);t[dow(d)]++;if(logged(d))c[dow(d)]++}
   if(logged(ds(-28))||Object.keys(S.logs).length>=10){
@@ -108,15 +230,17 @@ function findMistakes(){
 
 /* ---------- Shreya (rule-based, fully offline) ---------- */
 function summary(){
-  if(!S.goals.length)return 'You have no goals yet. Add your first one in the Goals tab.';
-  let s=`Streak: ${streak()} day(s).\n`;
+  let s=`Streak: ${streakNow()} day(s). ${RANKS[rankIdx(liveXP())][0]}, ${liveXP()} XP.\n`;
+  if(!S.goals.length)return s+'No goals yet. Add one in Plan > Goals.';
   S.goals.forEach(g=>{const w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0);
     s+=`• ${g.name}: ${tot} min this week, target hit ${Math.round(hitRate(g)*7)}/7 days.\n`});
   return s.trim();
 }
 const totalMin=d=>Object.values(log(d).e).reduce((a,b)=>a+(+b||0),0);
 const weekTot=o=>{let t=0;for(let i=0;i<7;i++)t+=totalMin(ds(-i-o));return t};
-const goalIn=q=>S.goals.find(g=>q.toLowerCase().includes(g.name.toLowerCase()));
+const goalIn=q=>S.goals.find(g=>new RegExp('(^|\\W)'+g.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\W|$)','i').test(q));
+const rankText=()=>{const x=liveXP(),i=rankIdx(x),nx=RANKS[i+1];
+  return `${RANKS[i][0]} · ${x} XP · ${seasonName(S.xp.season)}, ${daysLeft()} day(s) left.\n`+(nx?`${nx[1]-x} XP to ${nx[0]}.`:'You are at the top rank. Hold it.')};
 const intents=[
  [q=>!!goalIn(q),q=>{const g=goalIn(q),w=goalWeek(g),tot=w.reduce((a,b)=>a+b.m,0),r=Math.round(hitRate(g)*7);
    const best=w.slice().sort((a,b)=>b.m-a.m)[0];
@@ -124,7 +248,8 @@ const intents=[
    (r>=5?'Strong. You could raise the target slightly.':r>=3?'Decent. Protect the days you usually miss.':'Too few hits. Lower the target until it feels easy, then build up.')}],
  [/^\s*\d+\s*[+\-*x\/]\s*\d+\s*=?\s*$/i,q=>{const m=q.match(/(\d+)\s*([+\-*x\/])\s*(\d+)/i),a=+m[1],b=+m[3],o=m[2].toLowerCase();
    let r=o==='+'?a+b:o==='-'?a-b:o==='/'?(b?+(a/b).toFixed(4):'undefined'):a*b;return `${a} ${o} ${b} = ${r}`}],
- [/^(hi|hello|hey|namaste)\b/i,()=>`Hi! I'm Shreya. Ask me about your progress, mistakes, streak, or what to do today.`],
+ [/^(hi|hello|hey|namaste)\b/i,()=>`Hi! I'm Shreya. Ask me about your rank, progress, mistakes, streak, or what to do today.`],
+ [/\brank|\bxp\b|level|season/i,rankText],
  [/last week|compare|better than|\bvs\b/i,()=>{const a=weekTot(0),b=weekTot(7),d=a-b;
    return `This week: ${a} min. Last week: ${b} min.\n`+(b===0?'No data for last week yet.':d>=0?`Up ${Math.round(d/b*100)}%. Keep going.`:`Down ${Math.round(-d/b*100)}%. Check your mistakes list for the cause.`)}],
  [/best day|worst day|which day|weekday/i,()=>{const t=Array(7).fill(0),c=Array(7).fill(0);
@@ -136,60 +261,153 @@ const intents=[
    return (l.did||l.bad)?`${y?'Yesterday':'Today'}:\nDone: ${l.did||'nothing written'}\nWent wrong: ${l.bad||'nothing written'}`:'No notes saved for that day.'}],
  [/progress|summary|report|how am i|\bdoing\b/i,summary],
  [/mistake|wrong|problem|issue|improve|weak/i,()=>findMistakes().map(m=>'• '+m.x).join('\n')],
- [/streak/i,()=>`Your current streak is ${streak()} day(s). ${streak()>=7?'Strong consistency!':'Log today to keep it alive.'}`],
- [/dream.*(come|true)|how.*achieve|\btips?\b/i,()=>`Three rules: 1) turn the dream into a daily action, 2) set a target you can hit 5 of 7 days, 3) review mistakes weekly, not yearly.`],
+ [/streak/i,()=>`Your current streak is ${streakNow()} day(s). ${streakNow()>=7?'Strong consistency!':'Finish all of today\'s plan to extend it.'}`],
+ [/dream.*(come|true)|how.*achieve|\btips?\b/i,()=>`Three rules: 1) turn the dream into a daily action, 2) set a plan you can finish 5 of 7 days, 3) review mistakes weekly, not yearly.`],
  [/motivat|tired|lazy|give up|\bsad\b/i,()=>`Progress is rarely linear. Do the smallest version today, even 5 minutes. Consistency beats intensity. That is how dreams get built.`],
  [/what.{0,8}time|what.{0,8}date|today'?s date|what day is/i,()=>`It is ${new Date().toLocaleString()}.`],
- [/who are you|your name|what can you/i,()=>`I'm Shreya, your offline guide. I read your logs and give rule-based insights: progress, mistakes, streak, today's plan, goals. I'm not a full AI, so I can't answer general-knowledge questions.`],
- [/\btoday\b|what should|\bnext\b|\bplan\b/i,()=>{
-   const todo=S.goals.filter(g=>mins(ds(0),g.id)<(g.target||1));
-   return todo.length?`Still open today:\n`+todo.map(g=>`• ${g.name} (${g.target||'?'} min)`).join('\n'):(S.goals.length?'All targets are done for today. Rest well.':'Add a goal first.')}],
+ [/who are you|your name|what can you/i,()=>`I'm Shreya, your offline guide. I read your logs and give rule-based insights: rank, progress, mistakes, streak, today's plan. I'm not a full AI, so I can't answer general-knowledge questions.`],
+ [/\btoday\b|what should|\bnext\b|\bplan\b/i,()=>{const d=ds(0),all=planFor(d);
+   if(!all.length)return 'Free day. Nothing is planned. Add items in the Plan tab.';
+   const todo=all.filter(i=>!log(d).t[i.id]);
+   return todo.length?`Still open today:\n`+todo.map(i=>`• ${i.time} ${i.title}`).join('\n'):'Everything is done for today. Rest well.'}],
  [/\bgoals?\b|\bdreams?\b/i,()=>S.goals.length?S.goals.map(g=>`• ${g.type==='dream'?'Dream':'Goal'}: ${g.name} (${g.target||'no'} min/day)`).join('\n'):'No goals yet.'],
- [/remind|notif/i,()=>S.remind.on?`Reminder is on at ${S.remind.time}. In the installed app it is skipped on days you have already logged.`:'Reminders are off. Turn them on in Settings.'],
+ [/remind|notif/i,()=>S.remind.on||S.remind.items?`Reminders are on. In the installed app they are planned 7 days ahead and skipped on days off.`:'Reminders are off. Turn them on in Settings.'],
 ];
 function shreya(q){for(const [re,fn] of intents)if(typeof re==='function'?re(q):re.test(q))return fn(q);
-  return `I can't answer that offline. Try: "progress", "mistakes", "compare weeks", "best day", "what did I do yesterday", or a goal's name.`}
+  return `I can't answer that offline. Try: "rank", "progress", "mistakes", "compare weeks", "best day", "what should I do today", or a goal's name.`}
 
-/* ---------- native (APK) reminders ----------
-   Schedules the next 14 days as one-time alarms. Today is skipped if
-   you already logged. Re-planned every time you open the app or save. */
+/* ---------- native (APK) reminders ---------- */
 const LN=()=>window.Capacitor?.Plugins?.LocalNotifications;
-const NID=i=>100+i;
 async function schedNative(ask){
   const ln=LN();if(!ln)return false;
   try{
-    await ln.cancel({notifications:[{id:1},...Array.from({length:14},(_,i)=>({id:NID(i)}))]});
-    if(!S.remind.on)return true;
+    const pend=await ln.getPending();
+    if(pend.notifications&&pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const R=S.remind;if(!R.on&&!R.items)return true;
     let p=await ln.checkPermissions();
     if(p.display!=='granted'&&ask)p=await ln.requestPermissions();
     if(p.display!=='granted'){if(ask)alert('Allow notifications for DreamTrack in phone settings.');return false}
-    const [h,m]=S.remind.time.split(':').map(Number),now=new Date(),list=[];
-    for(let i=0;i<14;i++){
-      const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m,0);
-      if(at<=now)continue;
-      if(i===0&&logged(ds(0)))continue;
-      list.push({id:NID(i),title:'DreamTrack',body:`Time to log today's progress, ${S.name||'dreamer'}.`,schedule:{at,allowWhileIdle:true}});
+    const now=new Date(),list=[],mk=(d,hm)=>{const [h,m]=hm.split(':').map(Number);return new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),h,m,0)};
+    for(let i=0;i<7;i++){
+      const d=ds(i);if(excused(d))continue;
+      if(R.items)planFor(d).forEach(it=>{
+        if(!it.time||(i===0&&log(d).t[it.id]))return;
+        const at=mk(d,it.time);if(at>now)list.push({title:'DreamTrack · '+it.time,body:it.title,at});
+      });
+      if(R.on&&!(i===0&&logged(d))){const at=mk(d,R.time);if(at>now)list.push({title:'DreamTrack',body:`Time to log today's progress, ${S.name||'dreamer'}.`,at})}
     }
-    if(list.length)await ln.schedule({notifications:list});
+    list.sort((a,b)=>a.at-b.at);
+    const out=list.slice(0,60).map((n,k)=>({id:1000+k,title:n.title,body:n.body,schedule:{at:n.at,allowWhileIdle:true}}));
+    if(out.length)await ln.schedule({notifications:out});
     return true;
   }catch(e){return false}
 }
 
 /* ---------- browser reminders (only while app is open) ---------- */
 async function notify(msg){
-  try{
-    if('Notification' in window&&Notification.permission==='granted')new Notification('DreamTrack',{body:msg});
-  }catch(e){}
-  const b=document.getElementById('banner');b.textContent=msg;b.style.display='block';setTimeout(()=>b.style.display='none',8000);
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('DreamTrack',{body:msg})}catch(e){}
+  const b=$('banner');b.textContent=msg;b.style.display='block';setTimeout(()=>b.style.display='none',6000);
 }
+const FIRED=new Set();
 function checkReminder(){
-  if(LN())return; // native alarms handle it in the APK
-  const r=S.remind;if(!r.on)return;
-  const n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes());
-  if(now>=r.time&&r.last!==ds(0)&&!logged(ds(0))){r.last=ds(0);save();notify(`Time to log today's progress, ${S.name||'dreamer'}.`)}
+  if(LN())return;
+  const n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes()),d=ds(0);
+  if(S.remind.items&&!excused(d))planFor(d).forEach(it=>{
+    const k=d+it.id;if(it.time===now&&!FIRED.has(k)&&!log(d).t[it.id]){FIRED.add(k);notify(`${it.time} · ${it.title}`)}});
+  const r=S.remind;
+  if(r.on&&now>=r.time&&r.last!==d&&!logged(d)&&!excused(d)){r.last=d;save();notify(`Time to log today's progress, ${S.name||'dreamer'}.`)}
 }
 setInterval(checkReminder,15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminder();schedNative(false)}});
+
+/* ---------- rank effects (canvas, 30 fps, pauses in background) ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');
+const FX={i:0,rain:[],px:[],fire:[],drops:[],bolt:null,ph:0,last:0,raf:0};
+function fxSize(){cv.width=innerWidth;cv.height=innerHeight}
+addEventListener('resize',fxSize);fxSize();
+function fxStart(){
+  cancelAnimationFrame(FX.raf);cx.clearRect(0,0,cv.width,cv.height);
+  if(!S.fx||!FX.i||document.hidden)return;
+  FX.raf=requestAnimationFrame(fxLoop);
+}
+function fxLoop(t){FX.raf=requestAnimationFrame(fxLoop);if(t-FX.last<33)return;FX.last=t;fxDraw()}
+function fxMode(i){if(i===FX.i)return;FX.i=i;FX.rain=[];FX.px=[];FX.fire=[];FX.drops=[];FX.bolt=null;fxStart()}
+function fxDraw(){
+  const w=cv.width,h=cv.height,m=FX.i;cx.clearRect(0,0,w,h);
+  if(m===1||m===3){
+    const want=Math.round(w/(m===1?14:10));
+    while(FX.rain.length<want)FX.rain.push({x:Math.random()*w,y:Math.random()*h,l:10+Math.random()*14,v:10+Math.random()*8});
+    cx.strokeStyle='rgba(255,70,70,.45)';cx.lineWidth=1.2;cx.beginPath();
+    FX.rain.forEach(r=>{cx.moveTo(r.x,r.y);cx.lineTo(r.x-2,r.y+r.l);r.y+=r.v;if(r.y>h){r.y=-20;r.x=Math.random()*w}});
+    cx.stroke();
+  }
+  if(m===2||m===3){
+    if(!FX.bolt&&Math.random()<.015){const pts=[];let x=Math.random()*w,y=0;
+      while(y<h*.65){pts.push([x,y]);x+=(Math.random()-.5)*50;y+=20+Math.random()*30}FX.bolt={pts,l:7}}
+    if(FX.bolt){const b=FX.bolt,a=b.l/7;
+      cx.fillStyle=`rgba(255,30,40,${a*.16})`;cx.fillRect(0,0,w,h);
+      cx.strokeStyle=`rgba(255,140,140,${a})`;cx.lineWidth=2;cx.beginPath();
+      b.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+      if(--b.l<=0)FX.bolt=null}
+  }
+  if(m===4){
+    const np=()=>({x:Math.random()*w,y:Math.random()*h,s:3+Math.floor(Math.random()*3),a:0,da:.03+Math.random()*.05});
+    while(FX.px.length<48)FX.px.push(np());
+    FX.px.forEach((p,k)=>{p.a+=p.da;if(p.a>=1)p.da=-p.da;
+      if(p.a<=0&&p.da<0){FX.px[k]=np();return}
+      cx.fillStyle=`rgba(255,70,80,${Math.max(0,p.a)*.85})`;cx.fillRect(Math.round(p.x/4)*4,Math.round(p.y/4)*4,p.s,p.s)});
+  }
+  if(m===5||m===7){
+    const lv=m===7,max=lv?280:90,n=lv?8:2,ext=lv?h*.28:h*.1;
+    for(let k=0;k<n&&FX.fire.length<max;k++)FX.fire.push({x:Math.random()*w,y:h+8,vx:(Math.random()-.5)*.9,vy:-(1.2+Math.random()*(lv?3.2:1.8)),r:(lv?8:5)+Math.random()*(lv?16:8),l:1});
+    const g=cx.createLinearGradient(0,h,0,h-ext);
+    g.addColorStop(0,lv?'rgba(255,40,20,.45)':'rgba(255,40,20,.25)');g.addColorStop(1,'rgba(255,40,20,0)');
+    cx.fillStyle=g;cx.fillRect(0,h-ext,w,ext);
+    cx.globalCompositeOperation='lighter';
+    for(let k=FX.fire.length-1;k>=0;k--){const f=FX.fire[k];
+      f.x+=f.vx+Math.sin(f.y/30)*.4;f.y+=f.vy;f.l-=.014+Math.random()*.01;f.r*=.985;
+      if(f.l<=0){FX.fire.splice(k,1);continue}
+      cx.fillStyle=`rgba(255,${Math.round(30+f.l*110)},25,${f.l*(lv?.3:.2)})`;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill()}
+    cx.globalCompositeOperation='source-over';
+  }
+  if(m===6){
+    FX.ph+=.05;const lvl=h*(.86-.06*Math.sin(FX.ph/6));
+    const wave=(off,amp,col,sh)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,h);
+      for(let x=0;x<=w+8;x+=8)cx.lineTo(x,lvl+sh+Math.sin(x/45+FX.ph+off)*amp+Math.sin(x/19+FX.ph*1.7)*amp/2);
+      cx.lineTo(w,h);cx.closePath();cx.fill()};
+    wave(0,9,'rgba(225,30,40,.38)',0);wave(2,7,'rgba(0,0,0,.5)',(h-lvl)*.45);
+    if(Math.random()<.3)FX.drops.push({x:Math.random()*w,y:-8,v:3+Math.random()*4,r:2+Math.random()*2.5});
+    for(let k=FX.drops.length-1;k>=0;k--){const d=FX.drops[k];d.y+=d.v;d.v+=.15;
+      if(d.y>lvl+(h-lvl)*.3){FX.drops.splice(k,1);continue}
+      cx.fillStyle='rgba(0,0,0,.9)';cx.strokeStyle='rgba(255,70,70,.55)';cx.lineWidth=1;
+      cx.beginPath();cx.ellipse(d.x,d.y,d.r,d.r*1.9,0,0,6.3);cx.fill();cx.stroke()}
+  }
+}
+let curDay=ds(0);
+function dayCheck(){if(ds(0)!==curDay){curDay=ds(0);runXP();checkRank();schedNative(false);render()}}
+document.addEventListener('visibilitychange',()=>{fxStart();if(!document.hidden){dayCheck();checkReminder();schedNative(false);runXP();checkRank()}});
+setInterval(dayCheck,30000);
+
+/* ---------- rank theme + checks ---------- */
+let PREV=null;
+function applyRank(){
+  const i=PREV!=null?PREV:rankIdx(liveXP());
+  document.body.className=((i===5||i===7)?'blk':i===6?'mst':'')+(S.fx?'':' nofx');
+  document.querySelector('meta[name=theme-color]').content=(i===5||i===7)?'#000000':'#0B0B0D';
+  fxMode(i);
+}
+function checkRank(){
+  const i=rankIdx(liveXP());
+  if(S.rk==null)S.rk=i;
+  if(i>S.rk)notify('Rank up! You reached '+RANKS[i][0]+'.');
+  if(i!==S.rk){S.rk=i;save()}
+  applyRank();
+}
+function intro(){
+  const i=rankIdx(liveXP());if(i<5||!S.intro)return;
+  const o=$('intro');
+  o.innerHTML=`<div><div class="emb big" style="--c:${RC[i]}">${logo(i)}</div><div class="iname">${RANKS[i][0].toUpperCase()}</div><p>${seasonName(S.xp.season)} · ${streakNow()}-day streak</p><small>Tap to skip</small></div>`;
+  o.className='on';o.onclick=()=>{o.className=''};setTimeout(()=>{o.className=''},2400);
+}
 
 /* ---------- backup ---------- */
 async function exportData(){
@@ -206,107 +424,217 @@ async function exportData(){
   a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;a.click();
 }
 
-/* ---------- UI ---------- */
+/* ---------- UI shell ---------- */
 let tab='today';
-const TABS=[['today','Today'],['progress','Progress'],['goals','Goals'],['shreya','Shreya'],['settings','Settings']];
-const nav=document.getElementById('nav'),main=document.getElementById('main'),title=document.getElementById('title');
+const TABS=[['today','Today'],['plan','Plan'],['rank','Rank'],['progress','Stats'],['shreya','Shreya'],['settings','Settings']];
+const nav=$('nav'),main=$('main'),title=$('title');
 nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 nav.onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
-
 function render(){
   [...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   title.innerHTML='DreamTrack <small>· '+TABS.find(t=>t[0]===tab)[1]+'</small>';
-  ({today:vToday,progress:vProgress,goals:vGoals,shreya:vShreya,settings:vSettings})[tab]();
+  ({today:vToday,plan:vPlan,rank:vRank,progress:vProgress,shreya:vShreya,settings:vSettings})[tab]();
 }
+const goalName=id=>(S.goals.find(g=>g.id===id)||{}).name||'';
 
+/* ---------- Today ---------- */
+function grab(){
+  const mi=document.querySelectorAll('[data-g]'),dd=$('did');if(!mi.length&&!dd)return;
+  const l=ensureLog();
+  mi.forEach(i=>{const v=Math.max(0,+i.value||0);if(v)l.e[i.dataset.g]=v;else delete l.e[i.dataset.g]});
+  if(dd){l.did=dd.value.trim();l.bad=$('bad').value.trim()}
+}
 function vToday(){
-  const L=log(ds(0));
-  if(!S.goals.length){main.innerHTML=`<div class="card"><h2>Start here</h2><p class="mu">Add a dream or goal first, then log your effort daily.</p><br><button class="pri" onclick="tab='goals';render()">Add a goal</button></div>`;return}
-  main.innerHTML=`<p class="mu" style="margin-bottom:10px">${new Date().toDateString()} · Streak ${streak()}</p>`+
-  S.goals.map(g=>`<div class="card"><div class="row sp"><b>${esc(g.name)}</b><span class="mu">target ${g.target||'?'} min</span></div>
-    <label>Minutes done today</label><input type="number" min="0" inputmode="numeric" data-g="${g.id}" value="${L.e[g.id]||''}" placeholder="0"></div>`).join('')+
-  `<div class="card"><label>What did I do today?</label><textarea id="did">${esc(L.did)}</textarea>
+  const d=ds(0),L=log(d),items=planFor(d),ex=excused(d),live=liveXP(),ri=rankIdx(live),done=doneCount(d);
+  let h=`<div class="card row sp"><div class="row"><div class="emb" style="--c:${RC[ri]}">${logo(ri)}</div>
+    <div><b>${RANKS[ri][0]}</b><div class="mu">${live} XP · ${seasonName(S.xp.season)}</div></div></div>
+    <div class="stat" style="flex:none;min-width:72px"><div class="row" style="justify-content:center">${streakFx(streakNow())}<big>${streakNow()}</big></div><span class="mu">streak</span></div></div>`;
+  if(ex)h+=`<div class="card tip">Day off: ${esc(ex.why)}. No penalty today. Anything you finish still earns XP.</div>`;
+  if(!items.length)h+=`<div class="card"><h2>Free day</h2><p class="mu">Nothing is planned for today, so there is no XP and no penalty. Add items in the Plan tab.</p></div>`;
+  else h+=`<div class="card"><div class="row sp"><h2>Today's plan</h2><span class="mu">${done}/${items.length} · +${todayGain()} XP</span></div>`+
+    items.map(i=>{const k=!!L.t[i.id],gn=goalName(i.g);
+      return `<label class="it ${k?'dn':''}"><input type="checkbox" data-tk="${i.id}" ${k?'checked':''}><span class="t">${esc(i.time)}</span><span>${esc(i.title)}${gn?`<br><small class="mu">${esc(gn)}</small>`:''}</span></label>`}).join('')+`</div>`;
+  if(!ex)h+=`<div class="card"><label style="margin-top:0">Trip, emergency or illness? Mark today as a day off (no penalty).</label>
+    <div class="row"><select id="why"><option>Trip</option><option>Emergency</option><option>Illness</option><option>Other</option></select><button id="dayoff">Mark off</button></div></div>`;
+  if(S.goals.length)h+=`<details class="card"><summary>Track minutes (optional)</summary>`+S.goals.map(g=>
+    `<label>${esc(g.name)} · target ${g.target||'?'} min</label><input type="number" min="0" inputmode="numeric" data-g="${g.id}" value="${L.e[g.id]||''}" placeholder="0">`).join('')+`</details>`;
+  h+=`<div class="card"><label style="margin-top:0">What did I do today?</label><textarea id="did">${esc(L.did)}</textarea>
    <label>What went wrong / what could I do better?</label><textarea id="bad">${esc(L.bad)}</textarea>
-   <br><button class="pri" id="sv">Save today</button> <span class="mu" id="ok"></span></div>`;
-  document.getElementById('sv').onclick=()=>{
-    const l=S.logs[ds(0)]=S.logs[ds(0)]||{e:{},did:'',bad:''};
-    document.querySelectorAll('[data-g]').forEach(i=>l.e[i.dataset.g]=Math.max(0,+i.value||0));
-    l.did=document.getElementById('did').value.trim();l.bad=document.getElementById('bad').value.trim();
-    save();schedNative(false);document.getElementById('ok').textContent='Saved ✓';};
+   <br><button class="pri" id="sv">Save notes</button> <span class="mu" id="ok"></span></div>`;
+  main.innerHTML=h;
+  main.querySelectorAll('[data-tk]').forEach(c=>c.onchange=()=>{
+    grab();const l=ensureLog();if(c.checked)l.t[c.dataset.tk]=true;else delete l.t[c.dataset.tk];
+    save();checkRank();schedNative(false);render()});
+  const so=$('dayoff');if(so)so.onclick=()=>{S.off.push({id:uid(),from:d,to:d,why:$('why').value});save();schedNative(false);render()};
+  $('sv').onclick=()=>{grab();save();schedNative(false);$('ok').textContent='Saved ✓'};
 }
 
+/* ---------- Plan ---------- */
+let ptab='routine',wsel=new Date().getDay(),edit=null;
+const listFor=k=>k==='r'?S.routine:S.week[+k];
+function itemForm(k){
+  const e=edit&&edit.k===k?listFor(k).find(i=>i.id===edit.id):null;
+  return `<div class="card"><h2>${e?'Edit item':'Add item'}</h2>
+   <label style="margin-top:0">Time</label><input id="it" type="time" value="${e?e.time:'08:00'}">
+   <label>What to do</label><input id="tt" placeholder="e.g. Practice guitar" value="${e?esc(e.title):''}">
+   <label>Linked goal (optional)</label><select id="gi"><option value="">No goal</option>${S.goals.map(g=>`<option value="${g.id}" ${e&&e.g===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>
+   <br><div class="row"><button class="pri" id="isv">${e?'Update':'Add'}</button>${e?'<button id="icx">Cancel</button>':''}</div></div>`;
+}
+function itemRows(k){
+  const l=listFor(k).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  if(!l.length)return `<p class="mu" style="margin-bottom:12px">Nothing here yet.</p>`;
+  return `<div class="card">`+l.map(i=>`<div class="lad"><span class="mu" style="min-width:48px">${esc(i.time)}</span>
+    <div>${esc(i.title)}${goalName(i.g)?`<br><small class="mu">${esc(goalName(i.g))}</small>`:''}</div>
+    <button class="ghost" data-ed="${i.id}">Edit</button><button class="ghost" data-dl="${i.id}">Delete</button></div>`).join('')+`</div>`;
+}
+function bindItems(k){
+  main.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{edit={k,id:b.dataset.ed};vPlan()});
+  main.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this item?'))return;
+    const id=b.dataset.dl;if(k==='r')S.routine=S.routine.filter(i=>i.id!==id);else S.week[+k]=S.week[+k].filter(i=>i.id!==id);
+    save();schedNative(false);vPlan()});
+  $('isv').onclick=()=>{
+    const time=$('it').value||'08:00',t=$('tt').value.trim(),g=$('gi').value;if(!t)return;
+    const l=listFor(k),e=edit&&edit.k===k?l.find(i=>i.id===edit.id):null;
+    if(e){e.time=time;e.title=t;e.g=g}else l.push({id:uid(),time,title:t,g});
+    edit=null;save();schedNative(false);vPlan()};
+  const c=$('icx');if(c)c.onclick=()=>{edit=null;vPlan()};
+}
+function vPlan(){
+  const segs=[['routine','Routine'],['week','Week'],['goals','Goals'],['off','Days off']];
+  let h=`<div class="seg">${segs.map(s=>`<button data-p="${s[0]}" class="${ptab===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>`;
+  if(ptab==='routine')h+=`<p class="mu" style="margin-bottom:12px">Daily routine: these items repeat every day at a fixed time. Edit them any time.</p>`+itemRows('r')+itemForm('r');
+  else if(ptab==='week')h+=`<p class="mu" style="margin-bottom:12px">Weekly plan: extra items for each weekday. Saved until you change or delete them.</p>
+    <div class="seg">${WD.map(w=>`<button data-w="${w}" class="${wsel===w?'on':''}">${DAYS[w]}</button>`).join('')}</div>`+itemRows(String(wsel))+itemForm(String(wsel))+
+    `<button id="cp">Copy ${DAYS[wsel]} to all other days</button>`;
+  else if(ptab==='goals')h+=`<div class="card"><h2>New dream or goal</h2>
+   <label style="margin-top:0">Name</label><input id="gn" placeholder="e.g. Learn guitar">
+   <label>Type</label><select id="gt"><option value="goal">Goal (short-term)</option><option value="dream">Dream (long-term)</option></select>
+   <label>Daily target (minutes)</label><input id="gm" type="number" min="1" inputmode="numeric" value="30">
+   <br><button class="pri" id="ga">Add</button></div>`+
+   S.goals.map(g=>`<div class="card row sp"><div><b>${esc(g.name)}</b><br><span class="mu">${esc(g.type)} · ${g.target} min/day</span></div><button class="ghost" data-del="${g.id}">Delete</button></div>`).join('');
+  else h+=`<p class="mu" style="margin-bottom:12px">Days off (trip, emergency, illness): no penalty and your streak is kept. Days with no planned items are already free.</p>`+
+   `<div class="card"><h2>Add days off</h2><label style="margin-top:0">From</label><input id="of" type="date" min="${ds(0)}" value="${ds(0)}">
+   <label>To</label><input id="ot" type="date" min="${ds(0)}" value="${ds(0)}">
+   <label>Reason</label><select id="or"><option>Trip</option><option>Emergency</option><option>Illness</option><option>Other</option></select>
+   <br><button class="pri" id="oa">Add</button></div>`+
+   S.off.slice().sort((a,b)=>b.from.localeCompare(a.from)).map(o=>`<div class="card row sp"><div><b>${esc(o.why)}</b><br><span class="mu">${o.from===o.to?o.from:o.from+' to '+o.to}</span></div><button class="ghost" data-od="${o.id}">Delete</button></div>`).join('');
+  main.innerHTML=h;
+  main.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ptab=b.dataset.p;edit=null;vPlan()});
+  main.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{wsel=+b.dataset.w;edit=null;vPlan()});
+  if(ptab==='routine')bindItems('r');
+  if(ptab==='week'){bindItems(String(wsel));
+    $('cp').onclick=()=>{if(!confirm('Replace the weekly items of every other day with a copy of '+DAYS[wsel]+'?'))return;
+      S.week.forEach((a,i)=>{if(i!==wsel)S.week[i]=S.week[wsel].map(x=>({...x,id:uid()}))});save();schedNative(false);vPlan()}}
+  if(ptab==='goals'){
+    $('ga').onclick=()=>{const n=$('gn').value.trim();if(!n)return;
+      S.goals.push({id:uid(),name:n,type:$('gt').value,target:+$('gm').value||30});save();vPlan()};
+    main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this goal and its minute history?'))return;
+      const id=b.dataset.del;S.goals=S.goals.filter(g=>g.id!==id);
+      [S.routine,...S.week].forEach(a=>a.forEach(i=>{if(i.g===id)i.g=''}));
+      for(const d of Object.keys(S.logs)){if(S.logs[d].e)delete S.logs[d].e[id];if(!logged(d))delete S.logs[d]}
+      save();vPlan()});
+  }
+  if(ptab==='off'){
+    $('oa').onclick=()=>{let f=$('of').value,t=$('ot').value||f;if(!f)return;if(t<f)t=f;if(f<ds(0))f=ds(0);
+      S.off.push({id:uid(),from:f,to:t,why:$('or').value});save();schedNative(false);vPlan()};
+    main.querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{S.off=S.off.filter(o=>o.id!==b.dataset.od);save();schedNative(false);vPlan()});
+  }
+}
+
+/* ---------- Rank ---------- */
+function histHtml(live){
+  const X=S.xp,pk=Math.max(X.best,live),sb=Math.max(X.bs||0,streakNow()),allb=Math.max(X.abs||0,streakNow());
+  let s=`<div class="card"><h2>Season history</h2><div class="lad"><div><b>${seasonName(X.season)}</b> <span class="mu">now</span><br><small class="mu">Best rank ${RANKS[rankIdx(pk)][0]} · peak ${pk} XP · best streak ${sb} · ${(X.cd||0)+(dayComplete(ds(0))?1:0)} full days</small></div></div>`+
+   S.badges.slice().reverse().map(b=>`<div class="lad"><div><b>${seasonName(b.s)}</b><br><small class="mu">Best rank ${esc(b.r)}${b.px!=null?` · peak ${b.px} XP · ended on ${b.ex} XP · best streak ${b.bs} · ${b.cd} full days`:''}</small></div></div>`).join('')+`</div>`;
+  s+=`<div class="card"><h2>Streak history</h2><p class="mu">Longest streak: ${allb} day(s). Current: ${streakNow()}.</p>`+
+   (S.streaks.length?S.streaks.slice().reverse().map(x=>`<div class="lad"><div>${x.n} day(s)</div><div class="mu" style="text-align:right">${x.f} to ${x.t}</div></div>`).join(''):`<p class="mu" style="margin-top:8px">Streaks that end will be listed here.</p>`)+`</div>`;
+  return s;
+}
+function vRank(){
+  const X=S.xp,live=liveXP(),i=rankIdx(live),cur=RANKS[i],nx=RANKS[i+1];
+  const pct=nx?Math.round((live-cur[1])/(nx[1]-cur[1])*100):100;
+  main.innerHTML=`<div class="card" style="text-align:center"><div class="emb big" style="--c:${RC[i]};margin:0 auto 10px">${logo(i)}</div>
+   <h2 style="margin:0">${cur[0]}</h2><p class="mu">${live} XP${nx?` · ${nx[1]-live} to ${nx[0]}`:' · top rank'}</p>
+   <div class="bar"><i style="width:${pct}%"></i></div></div>
+   <div class="card row"><div class="stat"><div class="row" style="justify-content:center">${streakFx(streakNow())}<big>${streakNow()}</big></div><span class="mu">streak</span></div>
+   <div class="stat"><big>${daysLeft()}</big><span class="mu">days left</span></div>
+   <div class="stat"><big>${X.shield===X.season?'Used':'Ready'}</big><span class="mu">streak shield</span></div></div>
+   <p class="mu" style="margin-bottom:12px">${seasonName(X.season)}. ${X.season==='trial'?'Season 1 starts on 1 Jan 2027.':'A new season starts on the 1st of every month. You keep 70% of your XP.'} Today so far: +${todayGain()} XP.</p>
+   <div class="card"><h2>Ranks</h2>`+RANKS.map((r,k)=>`<div class="lad"><div class="emb sm" style="--c:${RC[k]}">${logo(k)}</div>
+     <div><b>${r[0]}</b> <span class="mu">${r[1]} XP${k===i?' · you are here':''}</span><br><small class="mu">${FXTXT[k]}</small></div>
+     <button class="ghost" data-pv="${k}">Preview</button></div>`).join('')+`</div>
+   <div class="card"><h2>How XP works</h2><p class="mu" style="line-height:1.5">+20 per plan item you finish (max 200 a day).<br>+30 for finishing the whole day, plus a streak bonus of up to +50.<br>Your streak grows only when you finish the whole day's plan.<br>An incomplete day breaks the streak (−50 if you had one), and −30 more if you did nothing.<br>Free days (nothing planned) and days off: no penalty.<br>One streak shield per season saves your first incomplete day.</p></div>`+
+   histHtml(live);;
+  main.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{PREV=+b.dataset.pv;applyRank();setTimeout(()=>{PREV=null;applyRank()},7000)});
+}
+
+/* ---------- Stats ---------- */
 function vProgress(){
-  if(!S.goals.length){main.innerHTML='<p class="mu">No data yet. Add goals first.</p>';return}
   const mk=findMistakes();
-  main.innerHTML=`<div class="card row"><div class="stat"><big>${streak()}</big><span class="mu">day streak</span></div>
+  main.innerHTML=`<div class="card row"><div class="stat"><div class="row" style="justify-content:center">${streakFx(streakNow())}<big>${streakNow()}</big></div><span class="mu">day streak</span></div>
    <div class="stat"><big>${Object.keys(S.logs).filter(logged).length}</big><span class="mu">days logged</span></div></div>`+
-  S.goals.map(g=>{const w=goalWeek(g);const r=Math.round(hitRate(g)*100);
+  S.goals.map(g=>{const w=goalWeek(g),r=Math.round(hitRate(g)*100);
    return `<div class="card"><div class="row sp"><b>${esc(g.name)}</b><span class="mu">${r}% this week</span></div>
    <div class="bar"><i style="width:${r}%"></i></div>
    <div class="week">${w.map(x=>`<b><span class="${x.st}"></span>${DAYS[dow(x.d)][0]}</b>`).join('')}</div></div>`}).join('')+
   `<h2 style="margin-top:16px">Mistakes found</h2>`+mk.map(m=>`<div class="card ${m.t}">${esc(m.x)}</div>`).join('');
 }
 
-function vGoals(){
-  main.innerHTML=`<div class="card"><h2>New dream or goal</h2>
-   <label>Name</label><input id="gn" placeholder="e.g. Learn guitar">
-   <label>Type</label><select id="gt"><option value="goal">Goal (short-term)</option><option value="dream">Dream (long-term)</option></select>
-   <label>Daily target (minutes)</label><input id="gm" type="number" min="1" inputmode="numeric" value="30">
-   <br><button class="pri" id="ga">Add</button></div>`+
-  S.goals.map(g=>`<div class="card row sp"><div><b>${esc(g.name)}</b><br><span class="mu">${g.type} · ${g.target} min/day</span></div>
-   <button class="ghost" data-del="${g.id}">Delete</button></div>`).join('');
-  document.getElementById('ga').onclick=()=>{const n=document.getElementById('gn').value.trim();if(!n)return;
-    S.goals.push({id:uid(),name:n,type:document.getElementById('gt').value,target:+document.getElementById('gm').value||30});save();vGoals()};
-  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this goal and its history?')){
-    const id=b.dataset.del;
-    S.goals=S.goals.filter(g=>g.id!==id);
-    for(const d of Object.keys(S.logs)){delete S.logs[d].e[id];if(!logged(d))delete S.logs[d]}
-    save();vGoals()}});
-}
-
+/* ---------- Shreya ---------- */
 function vShreya(){
-  if(!S.chat.length)S.chat=[{r:'s',x:`Hi, I'm Shreya. I work fully offline. Ask me for your progress, mistakes, or today's plan.`}];
+  if(!S.chat.length)S.chat=[{r:'s',x:`Hi, I'm Shreya. I work fully offline. Ask me for your rank, progress, mistakes, or today's plan.`}];
   main.innerHTML=`<div class="chat" id="ch"></div>
-  <div class="chips">${['My progress','My mistakes','Compare weeks','Best day','What should I do today?'].map(q=>`<button>${q}</button>`).join('')}</div>
+  <div class="chips">${['My rank','My mistakes','Compare weeks','Best day','What should I do today?'].map(q=>`<button>${q}</button>`).join('')}</div>
   <div class="row"><input id="q" placeholder="Ask Shreya..." enterkeyhint="send"><button class="pri" id="go">Send</button></div>`;
-  const ch=document.getElementById('ch');
+  const ch=$('ch');
   const draw=()=>{ch.innerHTML=S.chat.slice(-30).map(m=>`<div class="m ${m.r}">${esc(m.x)}</div>`).join('');ch.lastChild?.scrollIntoView()};
   const ask=q=>{q=q.trim();if(!q)return;S.chat.push({r:'u',x:q},{r:'s',x:shreya(q)});save();draw()};
   draw();
-  document.getElementById('go').onclick=()=>{const i=document.getElementById('q');ask(i.value);i.value=''};
-  document.getElementById('q').onkeydown=e=>{if(e.key==='Enter'){ask(e.target.value);e.target.value=''}};
+  $('go').onclick=()=>{const i=$('q');ask(i.value);i.value=''};
+  $('q').onkeydown=e=>{if(e.key==='Enter'){ask(e.target.value);e.target.value=''}};
   main.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.textContent));
 }
 
+/* ---------- Settings ---------- */
 function vSettings(){
-  main.innerHTML=`<div class="card"><h2>Daily reminder</h2>
-   <label>Your name</label><input id="nm" value="${esc(S.name||'')}">
-   <label>Reminder time</label><input id="rt" type="time" value="${S.remind.time}">
-   <label class="row"><input type="checkbox" id="ro" style="width:auto" ${S.remind.on?'checked':''}> Remind me at this time on days I haven't logged</label>
-   <p class="mu" style="margin-top:8px">In the installed app, reminders are planned 14 days ahead each time you open it. In a browser they only work while the page is open.</p>
+  main.innerHTML=`<div class="card"><h2>Reminders</h2>
+   <label style="margin-top:0">Your name</label><input id="nm" value="${esc(S.name||'')}">
+   <label class="row"><input type="checkbox" id="ri" ${S.remind.items?'checked':''}> Remind me at the time of each plan item</label>
+   <label class="row"><input type="checkbox" id="ro" ${S.remind.on?'checked':''}> Evening reminder if I haven't logged</label>
+   <label>Evening reminder time</label><input id="rt" type="time" value="${S.remind.time}">
+   <p class="mu" style="margin-top:8px">In the installed app, reminders are planned 7 days ahead every time you open it, and skipped on days off. In a browser they only work while the page is open.</p>
    <br><button class="pri" id="rs">Save</button> <button id="rtst">Test</button></div>
+  <div class="card"><h2>Look and feel</h2>
+   <label class="row" style="margin-top:0"><input type="checkbox" id="fxo" ${S.fx?'checked':''}> Effects (rank effects and streak flame)</label>
+   <label class="row"><input type="checkbox" id="ino" ${S.intro?'checked':''}> Opening animation for Heroic and above</label>
+   <p class="mu" style="margin-top:8px">Turn effects off if your battery drains fast, or if flashing lights bother you.</p></div>
   <div class="card"><h2>Backup</h2><p class="mu">Data lives only on this phone. Export a backup now and then, and before you uninstall.</p><br>
-   <button id="ex">Export</button> <button id="im">Import</button><input type="file" id="fi" class="hide" accept=".json,application/json"></div>`;
-  document.getElementById('rs').onclick=async()=>{
-    S.name=document.getElementById('nm').value.trim();S.remind.time=document.getElementById('rt').value||'21:00';
-    S.remind.on=document.getElementById('ro').checked;S.remind.last='';
+   <button id="ex">Export</button> <button id="im">Import</button><input type="file" id="fi" class="hide" accept=".json,application/json"></div>
+  <div class="card"><h2>Reset rank</h2><p class="mu">Sets XP, streak, season history and streak history back to zero. Your logs, goals and plans stay.</p><br><button id="rr">Reset rank and XP</button></div>`;
+  $('rs').onclick=async()=>{
+    S.name=$('nm').value.trim();S.remind.time=$('rt').value||'21:00';S.remind.on=$('ro').checked;S.remind.items=$('ri').checked;S.remind.last='';
     save();const nat=await schedNative(true);
-    if(!LN()&&S.remind.on&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
-    notify('Reminder saved for '+S.remind.time+(nat&&S.remind.on?' (phone alarm set)':''))};
-  document.getElementById('rtst').onclick=async()=>{const ln=LN();
+    if(!LN()&&(S.remind.on||S.remind.items)&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+    notify('Reminders saved'+(nat&&(S.remind.on||S.remind.items)?' (phone alarms set)':''))};
+  $('rtst').onclick=async()=>{const ln=LN();
     if(ln){const p=await ln.requestPermissions();if(p.display!=='granted'){alert('Allow notifications for DreamTrack in phone settings.');return}
       await ln.schedule({notifications:[{id:2,title:'DreamTrack',body:'Test reminder',schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true}}]});
       notify('Test reminder arrives in 3 seconds. Lock your screen to see it.');return}
     if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();notify('Test: this is how your reminder looks.')};
-  document.getElementById('ex').onclick=exportData;
-  document.getElementById('im').onclick=()=>document.getElementById('fi').click();
-  document.getElementById('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.goals||!d.logs)throw 0;
-      S=Object.assign(DEFAULTS(),d);if(!S.remind||typeof S.remind!=='object')S.remind=DEFAULTS().remind;
-      save();schedNative(false);alert('Imported');render()}catch(x){alert('Invalid backup file')}};r.readAsText(f)};
+  $('fxo').onchange=e=>{S.fx=e.target.checked;save();applyRank();fxStart()};
+  $('ino').onchange=e=>{S.intro=e.target.checked;save()};
+  $('ex').onclick=exportData;
+  $('im').onclick=()=>$('fi').click();
+  $('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.goals)||!d.logs||typeof d.logs!=='object')throw 0;
+      S=fix(d);runXP();checkRank();schedNative(false);alert('Imported');render()}catch(x){alert('Invalid backup file')}};r.readAsText(f)};
+  $('rr').onclick=()=>{if(!confirm('Reset rank, XP and badges to zero?'))return;
+    S.xp=null;S.badges=[];S.streaks=[];S.rk=null;initXP();save();checkRank();render()};
 }
 
-render();checkReminder();schedNative(false);
+/* ---------- start ---------- */
+runXP();checkRank();render();checkReminder();schedNative(false);intro();
 </script>
 </body>
 </html>
