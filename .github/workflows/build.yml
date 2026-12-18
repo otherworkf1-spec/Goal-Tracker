@@ -45,6 +45,12 @@ jobs:
           fi
           cp keystore/debug.keystore "$HOME/.android/debug.keystore"
 
+      - name: Prepare web files
+        run: |
+          test -f index.html || { echo "index.html is missing in the repo root"; exit 1; }
+          mkdir -p www
+          cp index.html www/index.html
+
       - name: Create Android project
         run: |
           npm init -y
@@ -57,7 +63,7 @@ jobs:
       - name: Permissions and version number
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM; do
+          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM USE_EXACT_ALARM RECEIVE_BOOT_COMPLETED; do
             grep -q "android.permission.$P" "$M" || \
               sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\"/>\n    <application#" "$M"
           done
