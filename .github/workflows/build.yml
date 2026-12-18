@@ -26,12 +26,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # One permanent signing key, created on the first run and reused forever.
-      # Same key = new APKs install over the old one and keep your data.
+      # One permanent signing key, reused forever (same key = new APKs install over the old one).
+      # Order: keystore/debug.keystore in the repo, else debug.keystore in the repo root,
+      # else a new one is created and saved to keystore/debug.keystore.
       - name: Permanent signing key
         run: |
           mkdir -p "$HOME/.android" keystore
-          if [ ! -f keystore/debug.keystore ]; then
+          if [ -f keystore/debug.keystore ]; then
+            echo "Using keystore/debug.keystore"
+          elif [ -f debug.keystore ]; then
+            echo "Using debug.keystore from the repo root"
+            cp debug.keystore keystore/debug.keystore
+          else
+            echo "No keystore found, creating a new one"
             keytool -genkeypair -v \
               -keystore keystore/debug.keystore \
               -storepass android -keypass android \
@@ -39,17 +46,26 @@ jobs:
               -dname "CN=DreamTrack,O=Personal,C=IN"
             git config user.name "github-actions"
             git config user.email "actions@github.com"
-            git add keystore/debug.keystore
+            git add -f keystore/debug.keystore
             git commit -m "Add permanent signing key"
-            git push
+            git push || { echo "::error::Could not save the new keystore to the repo. Upload debug.keystore to the repo root by hand, then run again."; exit 1; }
           fi
           cp keystore/debug.keystore "$HOME/.android/debug.keystore"
 
+      # Works whether index.html is in the repo root or already in www/
       - name: Prepare web files
         run: |
-          test -f index.html || { echo "index.html is missing in the repo root"; exit 1; }
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+            echo "Using index.html from the repo root"
+          elif [ -f www/index.html ]; then
+            echo "Using www/index.html"
+          else
+            echo "::error::index.html not found. Put it in the repo root or in a folder named www."
+            ls -la
+            exit 1
+          fi
 
       - name: Create Android project
         run: |
